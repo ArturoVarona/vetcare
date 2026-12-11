@@ -1,0 +1,389 @@
+/* =====================================================================
+   VetCare · hoja de estilos única
+   Se carga desde main.fxml y login.fxml (atributo stylesheets) y desde
+   Alerts para los cuadros de diálogo.
+   Paleta: fondo #F4F6F9 · tarjeta #FFFFFF · verde clínico #1E6F5C
+   ===================================================================== */
+
+/* ---------- Base y colores ---------- */
+.root {
+    -vc-green: #1E6F5C;
+    -vc-green-dark: #175848;
+    -vc-green-soft: #E6F2EF;
+    -vc-bg: #F4F6F9;
+    -vc-border: #D5DBE3;
+    -vc-muted: #6B7785;
+
+    -fx-font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -vc-bg;
+
+    /* Colores internos de JavaFX (Modena) redirigidos a la paleta */
+    -fx-accent: #1E6F5C;
+    -fx-focus-color: #1E6F5C;
+    -fx-faint-focus-color: #1E6F5C33;
+    -fx-text-background-color: #1F2933;
+    -fx-text-base-color: #1F2933;
+}
+
+/* ---------- Cabecera ---------- */
+.app-header {
+    -fx-background-color: -vc-green;
+    -fx-padding: 12 20 12 20;
+    -fx-spacing: 12;
+}
+.app-title {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+.app-user {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+}
+.logo-badge {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-padding: 4 7 4 7;
+}
+.button-header {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-border-color: rgba(255, 255, 255, 0.65);
+}
+.button-header:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+}
+.button-header:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ---------- Pestañas ---------- */
+.main-tabs {
+    -fx-background-color: transparent;
+    -fx-tab-min-height: 44px;
+    -fx-tab-max-height: 44px;
+}
+.main-tabs > .tab-header-area {
+    -fx-padding: 0 0 0 12;
+}
+.main-tabs > .tab-header-area > .tab-header-background {
+    -fx-background-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(16, 24, 40, 0.08), 6, 0, 0, 1);
+}
+.main-tabs > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0 20 0 20;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 0 0 3 0;
+}
+.main-tabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: transparent transparent -vc-green transparent;
+}
+.main-tabs > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: #F4F6F9;
+}
+.main-tabs > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: -vc-muted;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.main-tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: -vc-green;
+}
+.main-tabs > .tab-header-area > .headers-region > .tab:focused > .focus-indicator {
+    -fx-border-color: transparent;
+}
+.main-tabs > .tab-content-area {
+    -fx-background-color: -vc-bg;
+}
+
+/* ---------- Pantallas y tarjetas ---------- */
+.screen {
+    -fx-background-color: -vc-bg;
+    -fx-padding: 20;
+    -fx-spacing: 16;
+}
+.screen-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2933;
+}
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #E3E8EE;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(16, 24, 40, 0.08), 12, 0.1, 0, 2);
+}
+.card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -vc-green;
+}
+.field-label {
+    -fx-text-fill: #3E4C59;
+    -fx-font-weight: bold;
+}
+.summary-label {
+    -fx-text-fill: -vc-muted;
+}
+
+/* ---------- Botones: secundario (base), primario y peligroso ---------- */
+.button {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -vc-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: #1F2933;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+.button:hover {
+    -fx-background-color: #F1F4F8;
+}
+.button:pressed {
+    -fx-background-color: #E4E9F0;
+}
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Primario: la acción principal de cada formulario (y el botón por defecto) */
+.button-primary,
+.button:default {
+    -fx-background-color: -vc-green;
+    -fx-border-color: -vc-green;
+    -fx-text-fill: white;
+}
+.button-primary:hover,
+.button:default:hover {
+    -fx-background-color: -vc-green-dark;
+    -fx-border-color: -vc-green-dark;
+}
+.button-primary:pressed,
+.button:default:pressed {
+    -fx-background-color: #124538;
+    -fx-border-color: #124538;
+}
+
+/* Peligroso: eliminar, cancelar */
+.button-danger {
+    -fx-background-color: white;
+    -fx-border-color: #E8B4AE;
+    -fx-text-fill: #B3261E;
+}
+.button-danger:hover {
+    -fx-background-color: #FDECEA;
+    -fx-border-color: #B3261E;
+}
+.button-danger:pressed {
+    -fx-background-color: #F8D7D3;
+    -fx-border-color: #B3261E;
+}
+
+/* La cabecera redefine su botón después de las reglas anteriores */
+.button.button-header {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-border-color: rgba(255, 255, 255, 0.65);
+}
+.button.button-header:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+}
+.button.button-header:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ---------- Campos de entrada: misma altura, borde y foco ---------- */
+.text-field,
+.combo-box-base,
+.date-picker {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: #CBD3DC;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+}
+.text-field {
+    -fx-padding: 0 10 0 10;
+    -fx-prompt-text-fill: #9AA5B1;
+}
+.text-field:focused,
+.combo-box-base:focused,
+.combo-box-base:showing,
+.date-picker:focused {
+    -fx-border-color: -vc-green;
+    -fx-effect: dropshadow(gaussian, #1E6F5C40, 6, 0.2, 0, 0);
+}
+.text-field:disabled,
+.combo-box-base:disabled,
+.date-picker:disabled {
+    -fx-background-color: #EEF1F5;
+    -fx-opacity: 0.8;
+}
+
+/* El editor interno del DatePicker no debe dibujar un segundo borde */
+.combo-box-base > .text-field,
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: null;
+    -fx-pref-height: 34px;
+    -fx-padding: 0 4 0 10;
+}
+.combo-box-base > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 0 6;
+}
+.combo-box-base > .arrow-button,
+.date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 8 8 0;
+    -fx-padding: 0 10 0 6;
+}
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -vc-muted;
+}
+.list-cell:filled:hover {
+    -fx-background-color: -vc-green-soft;
+    -fx-text-fill: #1F2933;
+}
+.search-field {
+    -fx-pref-height: 38px;
+}
+
+/* ---------- Tablas ---------- */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -vc-border;
+    -fx-border-radius: 8;
+    -fx-padding: 0;
+    -fx-control-inner-background: white;
+    -fx-control-inner-background-alt: #FAFBFC;
+    -fx-table-cell-border-color: #EEF1F5;
+    -fx-selection-bar: #D4EBE4;
+    -fx-selection-bar-non-focused: #E1F0EC;
+    -fx-selection-bar-text: #1F2933;
+    -fx-cell-hover-color: #EAF4F1;
+}
+.table-view .column-header-background {
+    -fx-background-color: #EEF2F6;
+    -fx-background-radius: 8 8 0 0;
+}
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 40px;
+    -fx-border-color: transparent transparent -vc-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #3E4C59;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 4 0 4;
+}
+.table-view .table-row-cell {
+    -fx-cell-size: 42px;
+    -fx-border-color: transparent transparent #EEF1F5 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.table-view .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10 0 10;
+    -fx-border-color: transparent;
+}
+.table-view:focused .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #1F2933;
+}
+.table-placeholder {
+    -fx-text-fill: #9AA5B1;
+    -fx-font-size: 14px;
+}
+
+/* ---------- Estados de la cita (chips en la columna Estado) ---------- */
+.status-chip {
+    -fx-background-radius: 20;
+    -fx-padding: 3 12 3 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.status-scheduled {
+    -fx-background-color: #E3F0FD;
+    -fx-text-fill: #1565A8;
+}
+.status-done {
+    -fx-background-color: #E2F4EA;
+    -fx-text-fill: #1E7A46;
+}
+.status-cancelled {
+    -fx-background-color: #FDECEA;
+    -fx-text-fill: #B3261E;
+}
+
+/* ---------- Barras de desplazamiento discretas ---------- */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+.scroll-bar > .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.scroll-bar > .thumb {
+    -fx-background-color: #CBD3DC;
+    -fx-background-radius: 6;
+    -fx-background-insets: 2;
+}
+.scroll-bar > .thumb:hover {
+    -fx-background-color: #A9B4C0;
+}
+
+/* ---------- Inicio de sesión ---------- */
+.login-root {
+    -fx-background-color: -vc-bg;
+    -fx-padding: 24;
+}
+.login-card {
+    -fx-alignment: CENTER;
+    -fx-padding: 28 32 28 32;
+    -fx-spacing: 12;
+}
+.login-brand {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -vc-green;
+}
+.login-subtitle {
+    -fx-text-fill: -vc-muted;
+}
+.error-label {
+    -fx-text-fill: #B3261E;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Cuadros de diálogo (Alerts) ---------- */
+.dialog-pane {
+    -fx-background-color: white;
+    -fx-font-size: 14px;
+}
+.dialog-pane > .content.label {
+    -fx-padding: 8 8 8 8;
+}
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: #F4F6F9;
+}
