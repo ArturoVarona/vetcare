@@ -5,6 +5,7 @@ import com.vetcare.exception.AuthenticationException;
 import com.vetcare.exception.BusinessRule;
 import com.vetcare.exception.DataAccessException;
 import com.vetcare.service.AuthService;
+import java.util.function.Consumer;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -16,26 +17,29 @@ public class LoginController {
     @FXML private Label lblError;
 
     private final AuthService authService;
+    private final Consumer<User> onLoginSuccess;   // quien sabe abrir el menú principal
 
-    public LoginController(AuthService authService) {
+    public LoginController(AuthService authService, Consumer<User> onLoginSuccess) {
         this.authService = authService;
+        this.onLoginSuccess = onLoginSuccess;
     }
 
     @FXML
     private void onLogin() {
-        lblError.setStyle("-fx-text-fill: #c0392b;");
         lblError.setText("");
+        User user;
         try {
-            User user = authService.login(txtUsername.getText(), txtPassword.getText());
-            // Temporal: cuando exista el menú principal, aquí se navega a él.
-            lblError.setStyle("-fx-text-fill: #1e8449;");
-            lblError.setText("Bienvenido, " + user.getFullName() + " (" + user.getRole() + ")");
+            user = authService.login(txtUsername.getText(), txtPassword.getText());
         } catch (AuthenticationException | BusinessRule e) {
             lblError.setText(e.getMessage());
+            return;
         } catch (DataAccessException e) {
             lblError.setText("No hay conexión con la base de datos. Intente de nuevo.");
+            return;
         } catch (RuntimeException e) {
             lblError.setText("Ocurrió un error inesperado. Intente de nuevo.");
+            return;
         }
+        onLoginSuccess.accept(user);   // fuera del try: un fallo al abrir el menú no se disfraza de error de login
     }
 }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Sin fx:controller: OwnersController se asigna desde MainController -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" styleClass="screen">
+
+    <Label text="Dueños" styleClass="screen-title"/>
+
+    <VBox styleClass="card">
+        <Label text="Datos del dueño" styleClass="card-title"/>
+        <GridPane hgap="12" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="120"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="180"/>
+                <ColumnConstraints minWidth="120"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="180"/>
+            </columnConstraints>
+
+            <Label text="Documento" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtDocument" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Nombre completo" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtName" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+            <Label text="Teléfono" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPhone" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="Correo (opcional)" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+            <TextField fx:id="txtEmail" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+        </GridPane>
+
+        <HBox spacing="8">
+            <Button text="Registrar dueño" styleClass="button-primary" onAction="#onRegister" defaultButton="true"/>
+            <Button fx:id="btnUpdate" text="Actualizar" onAction="#onUpdate"/>
+            <Button fx:id="btnDelete" text="Eliminar" styleClass="button-danger" onAction="#onDelete"/>
+            <Button text="Limpiar" onAction="#onClear"/>
+        </HBox>
+    </VBox>
+
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+        <TextField fx:id="txtSearch" styleClass="search-field"
+                   promptText="Buscar por nombre, documento o teléfono"/>
+        <TableView fx:id="ownerTable" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colDocument" text="Documento" prefWidth="140"/>
+                <TableColumn fx:id="colName" text="Nombre completo" prefWidth="260"/>
+                <TableColumn fx:id="colPhone" text="Teléfono" prefWidth="140"/>
+                <TableColumn fx:id="colEmail" text="Correo" prefWidth="240"/>
+            </columns>
+        </TableView>
+    </VBox>
+</VBox>

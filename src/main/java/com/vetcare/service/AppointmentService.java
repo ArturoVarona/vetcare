@@ -9,6 +9,7 @@ import java.util.logging.Logger;
 import com.vetcare.service.AppointmentService;
 import com.vetcare.config.DatabaseConnection;
 import com.vetcare.domain.Appointment;
+import com.vetcare.domain.AppointmentStatus;
 import com.vetcare.exception.BusinessRule;
 import com.vetcare.exception.DataAccessException;
 import com.vetcare.exception.EntityNotFound;
@@ -45,7 +46,7 @@ public class AppointmentService {
             throw new BusinessRule("La cita debe ser en una fecha futura");
         }
         boolean ocupado = appointmentRepository.findByTimeSlot(when).stream()
-                .anyMatch(a -> a.getVetId() == vetId);
+                .anyMatch(a -> a.getVetId() == vetId && a.getStatus() != AppointmentStatus.CANCELLED);
         if (ocupado) {
             throw new BusinessRule("Ya hay una cita agendada en ese horario");
         }
@@ -70,6 +71,16 @@ public class AppointmentService {
         appointment.cancel();
         appointmentRepository.update(appointment);
         LOGGER.info(() -> "Cita " + id + " cancelada");
+    }
+
+    /** Atiende una cita ya programada: pasa a DONE y se le pone el costo con la estrategia de tarifa. */
+    public Appointment attend(long id) {
+        Appointment appointment = findById(id);
+        appointment.complete();                                       // solo si estaba SCHEDULED
+        appointment.setFee(feeStrategy.calculate(appointment));
+        appointmentRepository.update(appointment);
+        LOGGER.info(() -> "Cita " + id + " atendida y cobrada");
+        return appointment;
     }
 
     /**
