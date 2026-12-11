@@ -39,9 +39,12 @@ import javafx.stage.Stage;
 
 public class App extends Application {
 
-    private static final Logger LOGGER = Logger.getLogger(App.class.getName());
+    private static final Logger LOGGER =
+            Logger.getLogger(App.class.getName());
+
     private static final double MAIN_WIDTH = 1100;
-    private static final BigDecimal STANDARD_FEE = new BigDecimal("25.00");
+    private static final BigDecimal STANDARD_FEE =
+            new BigDecimal("25.00");
     private static final double MAIN_HEIGHT = 700;
 
     private Stage stage;
@@ -55,9 +58,18 @@ public class App extends Application {
 
         try {
             db = DatabaseConnection.getInstance();
+
         } catch (SQLException | RuntimeException e) {
-            LOGGER.log(Level.SEVERE,
-                    "No se pudo abrir la conexión con la base de datos", e);
+
+            if (e instanceof SQLException sqlException) {
+                LOGGER.log(Level.SEVERE,
+                        "No se pudo abrir la conexión. SQLState: {0}",
+                        sqlException.getSQLState());
+            } else {
+                LOGGER.log(Level.SEVERE,
+                        "Error al inicializar la conexión: {0}",
+                        e.getClass().getSimpleName());
+            }
 
             Alerts.error("No hay conexión con la base de datos.\n"
                     + "Revisa tu internet y los datos del archivo .env.");
@@ -66,15 +78,23 @@ public class App extends Application {
             return;
         }
 
-        // Inicialización de repositorios
-        OwnerRepository ownerRepository = new JdbcOwnerRepository(db);
-        PetRepository petRepository = new JdbcPetRepository(db);
-        AppointmentRepository appointmentRepository = new JdbcAppointmentRepository(db);
-        UserRepository userRepository = new JdbcUserRepository(db);
+        OwnerRepository ownerRepository =
+                new JdbcOwnerRepository(db);
 
-        // Inicialización de servicios
-        OwnerService ownerService = new OwnerService(ownerRepository, petRepository);
-        PetService petService = new PetService(petRepository, ownerRepository);
+        PetRepository petRepository =
+                new JdbcPetRepository(db);
+
+        AppointmentRepository appointmentRepository =
+                new JdbcAppointmentRepository(db);
+
+        UserRepository userRepository =
+                new JdbcUserRepository(db);
+
+        OwnerService ownerService =
+                new OwnerService(ownerRepository, petRepository);
+
+        PetService petService =
+                new PetService(petRepository, ownerRepository);
 
         AppointmentService appointmentService = new AppointmentService(
                 appointmentRepository,
@@ -82,9 +102,11 @@ public class App extends Application {
                 new StandardFeeStrategy(STANDARD_FEE),
                 db);
 
-        PetCatalog petCatalog = new PetCatalog(ownerService, petService);
+        PetCatalog petCatalog =
+                new PetCatalog(ownerService, petService);
 
-        authService = new AuthService(new SupabaseAuthService(), userRepository);
+        authService = new AuthService(
+                new SupabaseAuthService(), userRepository);
 
         services = new AppServices(
                 ownerService,
@@ -123,7 +145,9 @@ public class App extends Application {
             loader.setController(
                     new MainController(user, services, this::showLogin));
 
-            stage.setScene(new Scene(loader.load(), MAIN_WIDTH, MAIN_HEIGHT));
+            stage.setScene(
+                    new Scene(loader.load(), MAIN_WIDTH, MAIN_HEIGHT));
+
             stage.setTitle("VetCare · " + user.getFullName());
             stage.centerOnScreen();
 
@@ -138,11 +162,14 @@ public class App extends Application {
         if (db != null) {
             try {
                 db.close();
-                LOGGER.info("Conexión con la base de datos cerrada correctamente");
+
+                LOGGER.info(
+                        "Conexión con la base de datos cerrada correctamente");
 
             } catch (SQLException e) {
                 LOGGER.log(Level.SEVERE,
-                        "Error al cerrar la conexión con la base de datos", e);
+                        "Error al cerrar la conexión. SQLState: {0}",
+                        e.getSQLState());
             }
         }
     }

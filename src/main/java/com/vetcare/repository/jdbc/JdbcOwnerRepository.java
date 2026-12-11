@@ -17,8 +17,11 @@ import com.vetcare.repository.OwnerRepository;
 
 public class JdbcOwnerRepository implements OwnerRepository {
 
-    private static final Logger LOGGER = Logger.getLogger(JdbcOwnerRepository.class.getName());
-    private static final String COLUMNS = "id, document_id, full_name, phone, email";
+    private static final Logger LOGGER =
+            Logger.getLogger(JdbcOwnerRepository.class.getName());
+
+    private static final String COLUMNS =
+            "id, document_id, full_name, phone, email";
 
     private final DatabaseConnection db;
 
@@ -28,10 +31,12 @@ public class JdbcOwnerRepository implements OwnerRepository {
 
     @Override
     public Owner save(Owner owner) {
-        String sql = "INSERT INTO owners (document_id, full_name, phone, email) "
+        String sql = "INSERT INTO owners "
+                + "(document_id, full_name, phone, email) "
                 + "VALUES (?, ?, ?, ?) RETURNING id";
 
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+
             ps.setString(1, owner.getDocumentId());
             ps.setString(2, owner.getFullName());
             ps.setString(3, owner.getPhone());
@@ -44,48 +49,69 @@ public class JdbcOwnerRepository implements OwnerRepository {
             }
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error al guardar el dueño", e);
-            throw new DataAccessException("No se pudo guardar el dueño", e);
+            LOGGER.log(Level.SEVERE,
+                    "Error al guardar el dueño. SQLState: {0}",
+                    e.getSQLState());
+
+            throw new DataAccessException(
+                    "No se pudo guardar el dueño", e);
         }
     }
 
     @Override
     public Optional<Owner> findById(long id) {
-        String sql = "SELECT " + COLUMNS + " FROM owners WHERE id = ?";
+        String sql = "SELECT " + COLUMNS
+                + " FROM owners WHERE id = ?";
 
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+
             ps.setLong(1, id);
 
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
+                return rs.next()
+                        ? Optional.of(mapRow(rs))
+                        : Optional.empty();
             }
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error al buscar el dueño " + id, e);
-            throw new DataAccessException("No se pudo consultar el dueño", e);
+            LOGGER.log(Level.SEVERE,
+                    "Error al buscar el dueño. SQLState: {0}",
+                    e.getSQLState());
+
+            throw new DataAccessException(
+                    "No se pudo consultar el dueño", e);
         }
     }
 
     @Override
     public Optional<Owner> findByDocumentId(String documentId) {
-        String sql = "SELECT " + COLUMNS + " FROM owners WHERE document_id = ?";
+        String sql = "SELECT " + COLUMNS
+                + " FROM owners WHERE document_id = ?";
 
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+
             ps.setString(1, documentId);
 
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
+                return rs.next()
+                        ? Optional.of(mapRow(rs))
+                        : Optional.empty();
             }
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error al buscar el dueño por documento", e);
-            throw new DataAccessException("No se pudo consultar el dueño", e);
+            LOGGER.log(Level.SEVERE,
+                    "Error al buscar el dueño por documento. SQLState: {0}",
+                    e.getSQLState());
+
+            throw new DataAccessException(
+                    "No se pudo consultar el dueño", e);
         }
     }
 
     @Override
     public List<Owner> findAll() {
-        String sql = "SELECT " + COLUMNS + " FROM owners ORDER BY full_name";
+        String sql = "SELECT " + COLUMNS
+                + " FROM owners ORDER BY full_name";
 
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -99,17 +125,23 @@ public class JdbcOwnerRepository implements OwnerRepository {
             return result;
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error al listar dueños", e);
-            throw new DataAccessException("No se pudo listar los dueños", e);
+            LOGGER.log(Level.SEVERE,
+                    "Error al listar dueños. SQLState: {0}",
+                    e.getSQLState());
+
+            throw new DataAccessException(
+                    "No se pudo listar los dueños", e);
         }
     }
 
     @Override
     public void update(Owner owner) {
-        String sql = "UPDATE owners SET document_id = ?, full_name = ?, phone = ?, email = ? "
+        String sql = "UPDATE owners "
+                + "SET document_id = ?, full_name = ?, phone = ?, email = ? "
                 + "WHERE id = ?";
 
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+
             ps.setString(1, owner.getDocumentId());
             ps.setString(2, owner.getFullName());
             ps.setString(3, owner.getPhone());
@@ -119,8 +151,12 @@ public class JdbcOwnerRepository implements OwnerRepository {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error al actualizar el dueño " + owner.getId(), e);
-            throw new DataAccessException("No se pudo actualizar el dueño", e);
+            LOGGER.log(Level.SEVERE,
+                    "Error al actualizar el dueño. SQLState: {0}",
+                    e.getSQLState());
+
+            throw new DataAccessException(
+                    "No se pudo actualizar el dueño", e);
         }
     }
 
@@ -129,12 +165,17 @@ public class JdbcOwnerRepository implements OwnerRepository {
         String sql = "DELETE FROM owners WHERE id = ?";
 
         try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+
             ps.setLong(1, id);
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Error al eliminar el dueño " + id, e);
-            throw new DataAccessException("No se pudo eliminar el dueño", e);
+            LOGGER.log(Level.SEVERE,
+                    "Error al eliminar el dueño. SQLState: {0}",
+                    e.getSQLState());
+
+            throw new DataAccessException(
+                    "No se pudo eliminar el dueño", e);
         }
     }
 
