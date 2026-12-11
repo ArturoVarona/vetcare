@@ -3,18 +3,27 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.geometry.Insets?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.vetcare.ui.LoginController"
-      spacing="12" alignment="CENTER" prefWidth="360" prefHeight="320">
-    <padding>
-        <Insets top="24" right="32" bottom="24" left="32"/>
-    </padding>
-    <Label text="VetCare" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
-    <Label text="Iniciar sesión"/>
-    <TextField fx:id="txtUsername" promptText="Correo"/>
-    <PasswordField fx:id="txtPassword" promptText="Contraseña" onAction="#onLogin"/>
-    <Button text="Entrar" defaultButton="true" onAction="#onLogin"/>
-    <Label fx:id="lblError" style="-fx-text-fill: #c0392b;" wrapText="true"/>
-</VBox>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.vetcare.ui.LoginController"
+           styleClass="login-root" stylesheets="@../css/styles.css"
+           prefWidth="460" prefHeight="560">
+    <VBox styleClass="card, login-card" maxWidth="380" maxHeight="-Infinity">
+        <!-- El logo ya trae el nombre "VetCare" y "Sistema veterinario" -->
+        <ImageView fitWidth="190" preserveRatio="true" smooth="true">
+            <image>
+                <Image url="@../images/logo.png"/>
+            </image>
+        </ImageView>
+        <Label text="Inicia sesión para continuar" styleClass="login-subtitle"/>
+        <TextField fx:id="txtUsername" promptText="Correo"/>
+        <PasswordField fx:id="txtPassword" promptText="Contraseña" onAction="#onLogin"/>
+        <Button text="Entrar" styleClass="button-primary" defaultButton="true"
+                maxWidth="Infinity" onAction="#onLogin"/>
+        <Label fx:id="lblError" styleClass="error-label" wrapText="true"/>
+    </VBox>
+</StackPane>
