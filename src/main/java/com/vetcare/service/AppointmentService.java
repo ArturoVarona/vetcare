@@ -1,18 +1,15 @@
 
 package com.vetcare.service;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import com.vetcare.config.DatabaseConnection;
+import com.vetcare.config.TransactionManager;
 import com.vetcare.domain.Appointment;
 import com.vetcare.domain.AppointmentStatus;
 import com.vetcare.exception.BusinessRule;
-import com.vetcare.exception.DataAccessException;
 import com.vetcare.exception.EntityNotFound;
 import com.vetcare.repository.AppointmentRepository;
 import com.vetcare.repository.PetRepository;
@@ -26,7 +23,7 @@ public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final PetRepository petRepository;
     private final FeeStrategy feeStrategy;
-    private final DatabaseConnection db;
+    private final TransactionManager transactionManager;
 
     public AppointmentService(
             AppointmentRepository appointmentRepository,
@@ -37,7 +34,10 @@ public class AppointmentService {
         this.appointmentRepository = appointmentRepository;
         this.petRepository = petRepository;
         this.feeStrategy = feeStrategy;
-        this.db = db;
+
+        this.transactionManager = db == null
+                ? null
+                : new TransactionManager(db.getConnection());
     }
 
     public Appointment schedule(
@@ -93,6 +93,7 @@ public class AppointmentService {
     }
 
     public void cancel(long id) {
+
         Appointment appointment = findById(id);
 
         appointment.cancel();
@@ -102,6 +103,7 @@ public class AppointmentService {
     }
 
     public Appointment attend(long id) {
+
         Appointment appointment = findById(id);
 
         appointment.complete();
@@ -119,25 +121,26 @@ public class AppointmentService {
             long vetId,
             String reason) {
 
-        petRepository.findById(petId)
-                .orElseThrow(() ->
-                        new EntityNotFound("Mascota no encontrada: " + petId));
+        if (transactionManager == null) {
+            throw new IllegalStateException(
+                    "El gestor de transacciones no está configurado");
+        }
 
         if (reason == null || reason.isBlank()) {
             throw new BusinessRule("El motivo es obligatorio");
         }
 
-        Appointment appointment = new Appointment(
-                petId,
-                vetId,
-                OffsetDateTime.now(),
-                reason.trim());
+        Appointment result = transactionManager.execute(() -> {
 
-        Connection conn = null;
+            petRepository.findById(petId)
+                    .orElseThrow(() ->
+                            new EntityNotFound("Mascota no encontrada: " + petId));
 
-        try {
-            conn = db.getConnection();
-            conn.setAutoCommit(false);
+            Appointment appointment = new Appointment(
+                    petId,
+                    vetId,
+                    OffsetDateTime.now(),
+                    reason.trim());
 
             appointmentRepository.save(appointment);
 
@@ -146,55 +149,11 @@ public class AppointmentService {
 
             appointmentRepository.update(appointment);
 
-            conn.commit();
-
-            LOGGER.info("Cita atendida y cobrada correctamente");
-
             return appointment;
+        });
 
-        } catch (SQLException | RuntimeException e) {
+        LOGGER.info("Cita atendida y cobrada correctamente");
 
-            rollbackQuietly(conn);
-
-            if (e instanceof RuntimeException re) {
-                throw re;
-            }
-
-            throw new DataAccessException(
-                    "No se pudo registrar la cita", e);
-
-        } finally {
-            restoreAutoCommit(conn);
-        }
-    }
-
-    private void rollbackQuietly(Connection conn) {
-        if (conn == null) {
-            return;
-        }
-
-        try {
-            conn.rollback();
-
-        } catch (SQLException ex) {
-            LOGGER.log(Level.SEVERE,
-                    "No se pudo hacer rollback. SQLState: {0}",
-                    ex.getSQLState());
-        }
-    }
-
-    private void restoreAutoCommit(Connection conn) {
-        if (conn == null) {
-            return;
-        }
-
-        try {
-            conn.setAutoCommit(true);
-
-        } catch (SQLException ex) {
-            LOGGER.log(Level.SEVERE,
-                    "No se pudo restaurar el autocommit. SQLState: {0}",
-                    ex.getSQLState());
-        }
+        return result;
     }
 }
