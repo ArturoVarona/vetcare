@@ -1,6 +1,13 @@
+
 package com.vetcare;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import com.vetcare.config.DatabaseConnection;
 import com.vetcare.domain.User;
 import com.vetcare.repository.AppointmentRepository;
@@ -23,11 +30,7 @@ import com.vetcare.strategy.StandardFeeStrategy;
 import com.vetcare.ui.Alerts;
 import com.vetcare.ui.LoginController;
 import com.vetcare.ui.MainController;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -44,36 +47,50 @@ public class App extends Application {
     private Stage stage;
     private AuthService authService;
     private AppServices services;
+    private DatabaseConnection db;
 
     @Override
     public void start(Stage stage) {
         this.stage = stage;
 
-        DatabaseConnection db;
         try {
-            db = DatabaseConnection.getInstance();                      // Singleton
+            db = DatabaseConnection.getInstance();
         } catch (SQLException | RuntimeException e) {
-            LOGGER.log(Level.SEVERE, "No se pudo abrir la conexión con la base de datos", e);
+            LOGGER.log(Level.SEVERE,
+                    "No se pudo abrir la conexión con la base de datos", e);
+
             Alerts.error("No hay conexión con la base de datos.\n"
                     + "Revisa tu internet y los datos del archivo .env.");
+
             Platform.exit();
             return;
         }
 
-        // Único lugar donde se arma el sistema: repositorios -> servicios -> pantallas
+        // Inicialización de repositorios
         OwnerRepository ownerRepository = new JdbcOwnerRepository(db);
         PetRepository petRepository = new JdbcPetRepository(db);
         AppointmentRepository appointmentRepository = new JdbcAppointmentRepository(db);
         UserRepository userRepository = new JdbcUserRepository(db);
 
+        // Inicialización de servicios
         OwnerService ownerService = new OwnerService(ownerRepository, petRepository);
         PetService petService = new PetService(petRepository, ownerRepository);
+
         AppointmentService appointmentService = new AppointmentService(
-                appointmentRepository, petRepository, new StandardFeeStrategy(STANDARD_FEE), db);
+                appointmentRepository,
+                petRepository,
+                new StandardFeeStrategy(STANDARD_FEE),
+                db);
+
         PetCatalog petCatalog = new PetCatalog(ownerService, petService);
 
         authService = new AuthService(new SupabaseAuthService(), userRepository);
-        services = new AppServices(ownerService, petService, appointmentService, petCatalog,
+
+        services = new AppServices(
+                ownerService,
+                petService,
+                appointmentService,
+                petCatalog,
                 new ReportService(appointmentService, petCatalog));
 
         showLogin();
@@ -82,25 +99,51 @@ public class App extends Application {
 
     private void showLogin() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
-            loader.setControllerFactory(type -> new LoginController(authService, this::showMain));
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/view/login.fxml"));
+
+            loader.setControllerFactory(
+                    type -> new LoginController(authService, this::showMain));
+
             stage.setScene(new Scene(loader.load()));
             stage.setTitle("VetCare · Iniciar sesión");
             stage.centerOnScreen();
+
         } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo cargar la pantalla de inicio de sesión", e);
+            throw new UncheckedIOException(
+                    "No se pudo cargar la pantalla de inicio de sesión", e);
         }
     }
 
     private void showMain(User user) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/main.fxml"));
-            loader.setController(new MainController(user, services, this::showLogin));
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/view/main.fxml"));
+
+            loader.setController(
+                    new MainController(user, services, this::showLogin));
+
             stage.setScene(new Scene(loader.load(), MAIN_WIDTH, MAIN_HEIGHT));
             stage.setTitle("VetCare · " + user.getFullName());
             stage.centerOnScreen();
+
         } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo cargar el menú principal", e);
+            throw new UncheckedIOException(
+                    "No se pudo cargar el menú principal", e);
+        }
+    }
+
+    @Override
+    public void stop() {
+        if (db != null) {
+            try {
+                db.close();
+                LOGGER.info("Conexión con la base de datos cerrada correctamente");
+
+            } catch (SQLException e) {
+                LOGGER.log(Level.SEVERE,
+                        "Error al cerrar la conexión con la base de datos", e);
+            }
         }
     }
 
