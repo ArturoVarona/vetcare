@@ -37,11 +37,14 @@ public class MainController {
         lblUser.setText(user.getFullName() + " · " + Labels.role(user.getRole()));
 
         addTab("Citas", "/view/appointments.fxml",
-                new AppointmentsController(services.appointments(), services.catalog()), EVERYONE);
+                new AppointmentsController(services.appointments(), services.catalog(), services.serviceCatalog()), EVERYONE);
         addTab("Mascotas", "/view/pets.fxml",
                 new PetsController(services.pets(), services.catalog()), EVERYONE);
         addTab("Dueños", "/view/owners.fxml",
                 new OwnersController(services.owners()), FRONT_DESK);
+        addTab("Servicios", "/view/services.fxml",
+                new ServicesController(services.serviceCatalog(), user.getRole() == Role.ADMIN), EVERYONE);
+
         addTab("Reportes", "/view/reports.fxml",
                 new ReportsController(services.reports()), FRONT_DESK);
     }

@@ -19,6 +19,8 @@ import com.vetcare.repository.jdbc.JdbcOwnerRepository;
 import com.vetcare.repository.jdbc.JdbcPetRepository;
 import com.vetcare.repository.jdbc.JdbcUserRepository;
 import com.vetcare.service.AppServices;
+import com.vetcare.service.ServiceCatalog;
+import com.vetcare.repository.jdbc.JdbcServiceRepository;
 import com.vetcare.service.AppointmentService;
 import com.vetcare.service.AuthService;
 import com.vetcare.service.OwnerService;
@@ -108,12 +110,15 @@ public class App extends Application {
         authService = new AuthService(
                 new SupabaseAuthService(), userRepository);
 
+        ServiceCatalog serviceCatalog = new ServiceCatalog(new JdbcServiceRepository(db));
+
         services = new AppServices(
                 ownerService,
                 petService,
                 appointmentService,
                 petCatalog,
-                new ReportService(appointmentService, petCatalog));
+                new ReportService(appointmentService, petCatalog),
+                serviceCatalog);
 
         showLogin();
         stage.show();

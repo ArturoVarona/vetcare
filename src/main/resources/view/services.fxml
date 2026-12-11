@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      styleClass="screen">
+
+    <Label text="Servicios y precios"
+           styleClass="screen-title"/>
+
+    <VBox styleClass="card" spacing="12">
+
+        <Label text="Administrar servicios veterinarios"
+               styleClass="card-title"/>
+
+        <GridPane hgap="12" vgap="10">
+
+            <columnConstraints>
+                <ColumnConstraints minWidth="100"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+                <ColumnConstraints minWidth="80"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <Label text="Servicio"
+                   styleClass="field-label"
+                   GridPane.rowIndex="0"
+                   GridPane.columnIndex="0"/>
+
+            <TextField fx:id="txtName"
+                       promptText="Nombre del servicio"
+                       GridPane.rowIndex="0"
+                       GridPane.columnIndex="1"/>
+
+            <Label text="Precio ($)"
+                   styleClass="field-label"
+                   GridPane.rowIndex="0"
+                   GridPane.columnIndex="2"/>
+
+            <TextField fx:id="txtPrice"
+                       promptText="0.00"
+                       GridPane.rowIndex="0"
+                       GridPane.columnIndex="3"/>
+
+            <Label text="Descripción"
+                   styleClass="field-label"
+                   GridPane.rowIndex="1"
+                   GridPane.columnIndex="0"/>
+
+            <TextArea fx:id="txtDescription"
+                      prefRowCount="2"
+                      wrapText="true"
+                      GridPane.rowIndex="1"
+                      GridPane.columnIndex="1"
+                      GridPane.columnSpan="3"/>
+
+            <CheckBox fx:id="chkActive"
+                      text="Servicio activo"
+                      selected="true"
+                      GridPane.rowIndex="2"
+                      GridPane.columnIndex="1"/>
+
+        </GridPane>
+
+        <HBox spacing="8">
+
+            <Button text="Agregar servicio"
+                    styleClass="button-primary"
+                    onAction="#onSave"/>
+
+            <Button text="Actualizar"
+                    onAction="#onUpdate"/>
+
+            <Button text="Activar"
+                    onAction="#onActivate"/>
+
+            <Button text="Desactivar"
+                    styleClass="button-danger"
+                    onAction="#onDeactivate"/>
+
+            <Button text="Limpiar"
+                    onAction="#onClear"/>
+
+        </HBox>
+
+    </VBox>
+
+    <VBox styleClass="card" VBox.vgrow="ALWAYS">
+
+        <TableView fx:id="serviceTable"
+                   VBox.vgrow="ALWAYS">
+
+            <columns>
+
+                <TableColumn fx:id="colId"
+                             text="ID"
+                             prefWidth="60"/>
+
+                <TableColumn fx:id="colName"
+                             text="Servicio"
+                             prefWidth="230"/>
+
+                <TableColumn fx:id="colDescription"
+                             text="Descripción"
+                             prefWidth="330"/>
+
+                <TableColumn fx:id="colPrice"
+                             text="Precio"
+                             prefWidth="120"/>
+
+                <TableColumn fx:id="colActive"
+                             text="Estado"
+                             prefWidth="110"/>
+
+            </columns>
+
+        </TableView>
+
+    </VBox>
+
+</VBox>

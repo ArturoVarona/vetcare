@@ -6,5 +6,5 @@ public record AppServices(
         PetService pets,
         AppointmentService appointments,
         PetCatalog catalog,
-        ReportService reports) {
+        ReportService reports, ServiceCatalog serviceCatalog) {
 }

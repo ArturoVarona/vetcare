@@ -6,6 +6,7 @@ import com.vetcare.domain.Pet;
 import com.vetcare.exception.BusinessRule;
 import com.vetcare.service.AppointmentService;
 import com.vetcare.service.PetCatalog;
+import com.vetcare.service.ServiceCatalog;
 import com.vetcare.util.Dates;
 import com.vetcare.util.Inputs;
 import com.vetcare.util.Labels;
@@ -42,7 +43,7 @@ public class AppointmentsController implements Refreshable {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
     @FXML private ComboBox<Pet> cmbPet;
-    @FXML private TextField txtVet;
+    @FXML private ComboBox<com.vetcare.domain.Veterinarian> cmbVet;
     @FXML private DatePicker dpDate;
     @FXML private ComboBox<LocalTime> cmbTime;
     @FXML private TextField txtReason;
@@ -61,13 +62,15 @@ public class AppointmentsController implements Refreshable {
 
     private final AppointmentService appointmentService;
     private final PetCatalog petCatalog;
+    private final ServiceCatalog serviceCatalog;
     private final ObservableList<Appointment> masterData = FXCollections.observableArrayList();
     private final FilteredList<Appointment> filtered = new FilteredList<>(masterData, appointment -> true);
     private PetCatalog.Snapshot directory = PetCatalog.Snapshot.empty();
 
-    public AppointmentsController(AppointmentService appointmentService, PetCatalog petCatalog) {
+    public AppointmentsController(AppointmentService appointmentService, PetCatalog petCatalog, ServiceCatalog serviceCatalog) {
         this.appointmentService = appointmentService;
         this.petCatalog = petCatalog;
+        this.serviceCatalog = serviceCatalog;
     }
 
     @FXML
@@ -82,6 +85,9 @@ public class AppointmentsController implements Refreshable {
     public void refresh() {
         Alerts.run(() -> {
             directory = petCatalog.load();
+
+            cmbVet.getItems().setAll(
+                    appointmentService.findVeterinarians());
             cmbPet.getItems().setAll(directory.pets());
             cmbPet.setValue(null);
 
@@ -99,8 +105,17 @@ public class AppointmentsController implements Refreshable {
         Alerts.run(() -> {
             Pet pet = requirePet();
             long vetId = requireVetId();
+            var when = readDateTime();
+
+            var selection = ServiceSelectionDialog.show(
+                    serviceCatalog, List.of(), true);
+
+            if (selection.isEmpty()) {
+                return;
+            }
+
             Appointment appointment = appointmentService.schedule(
-                    pet.getId(), vetId, readDateTime(), txtReason.getText());
+                    pet.getId(), vetId, when, txtReason.getText(), selection.get());
             Alerts.info("Cita agendada para " + Dates.format(appointment.getScheduledAt()));
             onClear();
             refresh();
@@ -112,8 +127,14 @@ public class AppointmentsController implements Refreshable {
         Alerts.run(() -> {
             Pet pet = requirePet();
             long vetId = requireVetId();
+            var selection = ServiceSelectionDialog.show(serviceCatalog);
+
+            if (selection.isEmpty()) {
+                return;
+            }
+
             Appointment appointment = appointmentService.registerAndCharge(
-                    pet.getId(), vetId, txtReason.getText());
+                    pet.getId(), vetId, txtReason.getText(), selection.get());
             Alerts.info("Atención registrada. Cobro: " + Labels.money(appointment.getFee()));
             onClear();
             refresh();
@@ -128,7 +149,14 @@ public class AppointmentsController implements Refreshable {
             if (!Alerts.confirm("¿Marcar la cita de " + label + " como atendida y cobrarla?")) {
                 return;
             }
-            Appointment done = appointmentService.attend(selected.getId());
+            var selection = ServiceSelectionDialog.show(serviceCatalog, appointmentService.findEstimate(selected.getId()), false);
+
+            if (selection.isEmpty()) {
+                return;
+            }
+
+            Appointment done = appointmentService.attend(
+                    selected.getId(), selection.get());
             Alerts.info("Cita atendida. Cobro: " + Labels.money(done.getFee()));
             refresh();
         });
@@ -151,7 +179,7 @@ public class AppointmentsController implements Refreshable {
     @FXML
     private void onClear() {
         cmbPet.setValue(null);
-        txtVet.clear();
+        cmbVet.setValue(null);
         dpDate.setValue(null);
         cmbTime.setValue(null);
         txtReason.clear();
@@ -168,7 +196,15 @@ public class AppointmentsController implements Refreshable {
     }
 
     private long requireVetId() {
-        return Inputs.requireId(txtVet.getText(), "El número de veterinario");
+
+        var vet = cmbVet.getValue();
+
+        if (vet == null) {
+            throw new BusinessRule(
+                    "Seleccione un veterinario");
+        }
+
+        return vet.id();
     }
 
     private OffsetDateTime readDateTime() {
@@ -196,7 +232,11 @@ public class AppointmentsController implements Refreshable {
         colId.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().getId())));
         colPet.setCellValueFactory(cell -> new ReadOnlyStringWrapper(directory.petLabel(cell.getValue().getPetId())));
         colWhen.setCellValueFactory(cell -> new ReadOnlyStringWrapper(Dates.format(cell.getValue().getScheduledAt())));
-        colVet.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().getVetId())));
+        colVet.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cmbVet.getItems().stream()
+                .filter(v -> v.id() == cell.getValue().getVetId())
+                .map(v -> v.fullName())
+                .findFirst()
+                .orElse(String.valueOf(cell.getValue().getVetId()))));
         colReason.setCellValueFactory(cell -> new ReadOnlyStringWrapper(textOrEmpty(cell.getValue().getReason())));
         colStatus.setCellValueFactory(cell -> new ReadOnlyStringWrapper(Labels.status(cell.getValue().getStatus())));
         colFee.setCellValueFactory(cell -> new ReadOnlyStringWrapper(feeText(cell.getValue())));

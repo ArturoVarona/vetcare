@@ -29,8 +29,8 @@
             <Label text="Mascota" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
             <ComboBox fx:id="cmbPet" maxWidth="Infinity" promptText="Elija la mascota"
                       GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="N.º de veterinario" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
-            <TextField fx:id="txtVet" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+            <Label text="Veterinario" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+            <ComboBox fx:id="cmbVet" promptText="Seleccione el veterinario" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
 
             <Label text="Fecha" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
             <DatePicker fx:id="dpDate" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>

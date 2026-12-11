@@ -7,6 +7,7 @@ import java.util.logging.Logger;
 
 import com.vetcare.exception.DataAccessException;
 import com.vetcare.exception.DomainException;
+import com.vetcare.exception.BusinessRule;
 
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -52,6 +53,9 @@ public final class Alerts {
     public static void run(Runnable action) {
         try {
             action.run();
+
+        } catch (BusinessRule e) {
+            error(e.getMessage());
 
         } catch (DomainException e) {
             error(e.getMessage());
