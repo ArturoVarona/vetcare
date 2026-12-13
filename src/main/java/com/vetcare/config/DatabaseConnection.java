@@ -1,3 +1,4 @@
+
 package com.vetcare.config;
 
 import java.sql.Connection;
@@ -6,14 +7,32 @@ import java.sql.SQLException;
 
 public final class DatabaseConnection {
 
-    private DatabaseConnection() {
-    }
+    private static DatabaseConnection instance;
+    private final Connection connection;
 
-    public static Connection getConnection() throws SQLException {
-        String url = AppConfig.require("postgresql://postgres.nxktftxnoklbhzcgzbea:[YOUR-PASSWORD]@aws-0-us-east-1.pooler.supabase.com:5432/postgres");
-        String user = AppConfig.require("postgres.nxktftxnoklbhzcgzbea");
+    private DatabaseConnection() throws SQLException {
+        String url = AppConfig.require("DB_URL");
+        String user = AppConfig.require("DB_USER");
         String password = AppConfig.require("DB_PASSWORD");
 
-        return DriverManager.getConnection(url, user, password);
+        this.connection = DriverManager.getConnection(url, user, password);
+    }
+
+    public static synchronized DatabaseConnection getInstance() throws SQLException {
+        if (instance == null) {
+            instance = new DatabaseConnection();
+        }
+
+        return instance;
+    }
+
+    public Connection getConnection() {
+        return connection;
+    }
+
+    public void close() throws SQLException {
+        if (!connection.isClosed()) {
+            connection.close();
+        }
     }
 }
