@@ -9,10 +9,16 @@ import com.vetcare.service.ServiceCatalog;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 public class ServicesController implements Refreshable {
-
+    
+    @FXML private VBox adminPanel;
     @FXML private TextField txtName;
     @FXML private TextField txtPrice;
     @FXML private TextArea txtDescription;
@@ -35,7 +41,11 @@ public class ServicesController implements Refreshable {
 
     @FXML
     private void initialize() {
+        
+        adminPanel.setVisible(canEdit);
+        adminPanel.setManaged(canEdit);
 
+        
         txtName.setEditable(canEdit);
         txtPrice.setEditable(canEdit);
         txtDescription.setEditable(canEdit);

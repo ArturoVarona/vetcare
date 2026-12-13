@@ -10,7 +10,10 @@
     <Label text="Servicios y precios"
            styleClass="screen-title"/>
 
-    <VBox styleClass="card" spacing="12">
+    <!-- Panel exclusivo para usuarios con permisos administrativos -->
+    <VBox fx:id="adminPanel"
+          styleClass="card"
+          spacing="12">
 
         <Label text="Administrar servicios veterinarios"
                styleClass="card-title"/>
@@ -87,10 +90,12 @@
 
     </VBox>
 
+    <!-- Catálogo disponible para todos los roles -->
     <VBox styleClass="card" VBox.vgrow="ALWAYS">
 
         <TableView fx:id="serviceTable"
-                   VBox.vgrow="ALWAYS">
+                   VBox.vgrow="ALWAYS"
+                   editable="false">
 
             <columns>
 
@@ -121,3 +126,4 @@
     </VBox>
 
 </VBox>
+
