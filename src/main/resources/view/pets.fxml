@@ -16,7 +16,7 @@
 
     <Label text="Mascotas" styleClass="screen-title"/>
 
-    <VBox styleClass="card">
+    <VBox fx:id="formPanel" styleClass="card">
         <Label text="Datos de la mascota" styleClass="card-title"/>
         <GridPane hgap="12" vgap="10">
             <columnConstraints>
@@ -43,7 +43,7 @@
         </GridPane>
 
         <HBox spacing="8">
-            <Button text="Registrar mascota" styleClass="button-primary" onAction="#onRegister" defaultButton="true"/>
+            <Button fx:id="btnRegister" text="Registrar mascota" styleClass="button-primary" onAction="#onRegister" defaultButton="true"/>
             <Button fx:id="btnUpdate" text="Actualizar" onAction="#onUpdate"/>
             <Button fx:id="btnDelete" text="Eliminar" styleClass="button-danger" onAction="#onDelete"/>
             <Button text="Limpiar" onAction="#onClear"/>
